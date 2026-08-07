@@ -1,0 +1,20 @@
+[2026-07-20 21:07:11] local.INFO: array (
+  'messageType' => 'DLR',
+  'from' => '13476846380',
+  'to' => '18324002745',
+  'status' => 'Delivered',
+  'done_date' => '2026-07-20 21:07:11',
+  'remote_id' => '1784581629633ixbmxonjtahwcjzt',
+  'uuid' => '68988445-283a-455e-81a1-0f312826b4ff',
+)  
+[2026-07-20 21:07:11] local.INFO: missing data  
+[2026-07-20 21:37:25] local.INFO: array (
+  'messageType' => 'DLR',
+  'from' => '18326721745',
+  'to' => '18324002745',
+  'status' => 'Delivered',
+  'done_date' => '2026-07-20 21:37:24',
+  'remote_id' => '1784583442152y4vc2k6ksvv5eqf7',
+  'uuid' => 'c942bdef-0d85-4803-b167-a1931435021f',
+)  
+[2026-07-20 21:37:25] local.INFO: missing data  
