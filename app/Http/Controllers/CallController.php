@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Providers\VoipCall;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class CallController extends Controller
 {
@@ -80,6 +81,64 @@ class CallController extends Controller
         return response()->json([
             'success' => false,
             'message' => isset($response['error_message']) ? $response['error_message'] : 'Unable to start call.',
+        ], 422);
+    }
+
+    /**
+     * POST /api/v1/calls -- place a call from an external client.
+     *
+     * `from` is dialed first; once that leg answers, Apidaze bridges it to `to`.
+     * Both numbers are supplied by the caller.
+     *
+     * Validated explicitly rather than with $this->validate() so the response is
+     * always JSON, even if the client omits an Accept header.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function apiCall(Request $request)
+    {
+        $input = [
+            'from' => preg_replace('/\D+/', '', (string) $request->input('from')),
+            'to'   => preg_replace('/\D+/', '', (string) $request->input('to')),
+        ];
+
+        $validator = Validator::make($input, [
+            'from' => ['required', 'regex:/^1?[2-9]\d{2}[2-9]\d{6}$/'],
+            'to'   => ['required', 'regex:/^1?[2-9]\d{2}[2-9]\d{6}$/'],
+        ], [
+            'from.required' => 'The originating number is required.',
+            'from.regex'    => 'The originating number must be a valid US number.',
+            'to.required'   => 'The destination number is required.',
+            'to.regex'      => 'The destination number must be a valid US number.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid request.',
+                'errors'  => $validator->errors()->toArray(),
+            ], 422);
+        }
+
+        $voipCall = new VoipCall(null);
+        $response = $voipCall->makeCall(
+            $this->normalizeUsNumber($input['from']),
+            $this->normalizeUsNumber($input['to'])
+        );
+
+        if (isset($response['success']) && $response['success'] == true) {
+            return response()->json([
+                'success'   => true,
+                'message'   => 'Call started successfully.',
+                'call_uuid' => $response['uuid'],
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => isset($response['error_message'])
+                ? $response['error_message']
+                : 'Unable to start call.',
         ], 422);
     }
 

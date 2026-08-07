@@ -24,6 +24,7 @@ Route::post('integration/crm/workflow-trigger', 'GhlWorkflowWebhookController@re
 Route::post('integration/crm/relay-inbound', 'GhlWorkflowWebhookController@relayInboundMessage')
     ->name('api.crm.relay_inbound');
 Route::any('call/voice',        'CallController@voice')->name('call.voice');
+Route::post('v1/calls',         'CallController@apiCall')->name('api.call.store');
 
 
 Route::middleware('auth:api')->get('/user', function (Request $request) {
